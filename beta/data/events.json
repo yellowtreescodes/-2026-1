@@ -1,23 +1,230 @@
 [
   {
-    "id": 1,
+    "id": 101,
     "year": 1392,
     "title": "조선 건국",
-    "tags": ["정치"],
-    "summary": "이성계가 조선을 건국하였다."
+    "tags": ["정치", "왕조"],
+    "summary": "[[이성계]]가 [[조선]]을 건국하였다.",
+    "detail_content": "1392년 [[이성계]]가 [[조선]]을 건국하고 한양으로 수도를 옮겨 근세 500년 왕조의 기초를 다졌다."
   },
   {
-    "id": 2,
+    "id": 102,
     "year": 1592,
     "title": "임진왜란",
     "tags": ["군사", "외교"],
-    "summary": "일본의 침략으로 발생한 전쟁."
+    "summary": "[[일본]]의 침략으로 발생한 전쟁.",
+    "detail_content": "1592년 [[일본]]의 침략으로 시작된 조일전쟁. [[이순신]] 장군과 [[의병운동]]이 활약하며 나라를 지켜냈다."
   },
   {
-    "id": 3,
+    "id": 103,
     "year": 1919,
     "title": "3·1 운동",
     "tags": ["독립운동"],
-    "summary": "전국적인 독립 만세 운동."
+    "summary": "전국적인 [[독립운동]] 만세 운동.",
+    "detail_content": "1919년 3월 1일 전국 및 해외에서 일어난 [[독립운동]] 만세 운동. 이후 대한민국 임시정부 수립의 계기가 되었다."
+  },
+  {
+    "id": 1,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1897년",
+    "title": "대한제국",
+    "thumbnail_icon": "👑",
+    "tags": ["대한제국", "정치"],
+    "summary": "1897년 고종이 선포한 자주 독립 국가.",
+    "detail_content": "1897년 [[고종]]이 [[환구단]]에서 황제 즉위식을 거행하며 선포한 자주 독립 국가. [[광무개혁]]을 추진하였으나, 일제의 [[을사늑약]]과 [[정미7조약]]으로 점차 국권을 상실함.",
+    "image_url": "/static/images/korean_empire.jpg"
+  },
+  {
+    "id": 2,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1897년",
+    "title": "고종",
+    "thumbnail_icon": "🤴",
+    "tags": ["대한제국", "인물"],
+    "summary": "조선 제26대 왕이자 대한제국 초대 황제.",
+    "detail_content": "조선 제26대 왕이자 [[대한제국]] 초대 황제. [[아관파천]] 이후 환궁하여 제국을 선포함. 일제의 침탈에 맞서 [[헤이그특사]]를 파견했으나, 이로 인해 강제 퇴위당함.",
+    "image_url": "/static/images/gojong.jpg"
+  },
+  {
+    "id": 3,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1897년",
+    "title": "환구단",
+    "thumbnail_icon": "🏛️",
+    "tags": ["대한제국", "문화유산"],
+    "summary": "고종이 하늘에 제사를 지내고 황제에 오른 제단.",
+    "detail_content": "하늘에 제사를 지내는 단. [[고종]]이 이곳에서 황제에 오르며 [[대한제국]]의 성립을 대내외에 알림.",
+    "image_url": "/static/images/hwangudan.jpg"
+  },
+  {
+    "id": 4,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1897년",
+    "title": "광무개혁",
+    "thumbnail_icon": "📜",
+    "tags": ["대한제국", "제도"],
+    "summary": "구본신참을 기조로 한 대한제국의 근대화 정책.",
+    "detail_content": "구본신참(옛것을 근본으로 새것을 참고함)을 기조로 한 [[대한제국]]의 근대화 정책. [[원수부]]를 설치해 군권을 강화하고, [[양전사업]]을 실시해 [[지계]]를 발급함.",
+    "image_url": "/static/images/gwangmu.jpg"
+  },
+  {
+    "id": 5,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1899년",
+    "title": "원수부",
+    "thumbnail_icon": "⚔️",
+    "tags": ["대한제국", "군사"],
+    "summary": "황제가 군대를 직접 통솔하기 위해 설치한 최고 군사 기구.",
+    "detail_content": "황제가 군대를 직접 통솔하기 위해 설치한 최고 군사 기구. [[광무개혁]]의 핵심인 황제권 강화의 일환.",
+    "image_url": "/static/images/wonsubu.jpg"
+  },
+  {
+    "id": 6,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1898년",
+    "title": "양전사업",
+    "thumbnail_icon": "📏",
+    "tags": ["대한제국", "경제"],
+    "summary": "토지를 측량하여 근대적 토지 소유권을 확립하려 한 사업.",
+    "detail_content": "토지를 측량하여 근대적 토지 소유권을 확립하려 한 사업. 그 결과물로 [[지계]]가 발급됨.",
+    "image_url": "/static/images/yangjeon.jpg"
+  },
+  {
+    "id": 7,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1901년",
+    "title": "지계",
+    "thumbnail_icon": "📄",
+    "tags": ["대한제국", "경제"],
+    "summary": "양전사업의 결과로 발급된 근대적 토지 소유권 증서.",
+    "detail_content": "[[양전사업]]의 결과로 발급된 근대적 토지 소유권 증서.",
+    "image_url": "/static/images/jigye.jpg"
+  },
+  {
+    "id": 8,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1896년",
+    "title": "아관파천",
+    "thumbnail_icon": "🏃",
+    "tags": ["대한제국", "정치"],
+    "summary": "고종이 일본의 위협을 피해 러시아 공사관으로 피신한 사건.",
+    "detail_content": "1896년 [[고종]]이 러시아 공사관으로 피신한 사건. 이후 1년 만에 경운궁으로 환궁하여 [[대한제국]]을 선포함.",
+    "image_url": "/static/images/agwan.jpg"
+  },
+  {
+    "id": 9,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1896년",
+    "title": "독립협회",
+    "thumbnail_icon": "🤝",
+    "tags": ["개항기", "사회단체"],
+    "summary": "서재필 등이 결성한 자주 독립과 민권 신장 목적의 단체.",
+    "detail_content": "서재필 등이 결성한 사회 정치 단체. [[만민공동회]]를 개최하여 민권 신장을 주장했으나, 황제권 강화를 노린 정부에 의해 강제 해산됨.",
+    "image_url": "/static/images/independence_club.jpg"
+  },
+  {
+    "id": 10,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1898년",
+    "title": "만민공동회",
+    "thumbnail_icon": "🗣️",
+    "tags": ["개항기", "사회운동"],
+    "summary": "독립협회가 주도한 대규모 대중 집회.",
+    "detail_content": "[[독립협회]]가 주도한 대규모 대중 집회. 러시아의 내정 간섭을 규탄하고 자유 민권 운동을 전개함.",
+    "image_url": "/static/images/manmin.jpg"
+  },
+  {
+    "id": 11,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1905년",
+    "title": "을사늑약",
+    "thumbnail_icon": "📝",
+    "tags": ["대한제국", "조약"],
+    "summary": "일제가 강압적으로 대한제국의 외교권을 박탈한 조약.",
+    "detail_content": "1905년 일제가 강압적으로 체결하여 [[대한제국]]의 외교권을 박탈하고 통감부를 설치한 조약. 이에 반발하여 [[국채보상운동]]과 [[의병운동]]이 거세짐.",
+    "image_url": "/static/images/eulsa.jpg"
+  },
+  {
+    "id": 12,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1907년",
+    "title": "헤이그특사",
+    "thumbnail_icon": "🚢",
+    "tags": ["대한제국", "외교"],
+    "summary": "고종이 을사늑약의 무효를 알리기 위해 파견한 특사.",
+    "detail_content": "1907년 [[고종]]이 [[을사늑약]]의 무효를 국제 사회에 알리기 위해 네덜란드 헤이그에서 열린 만국 평화 회의에 파견한 특사.",
+    "image_url": "/static/images/hague.jpg"
+  },
+  {
+    "id": 13,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1907년",
+    "title": "정미7조약",
+    "thumbnail_icon": "📜",
+    "tags": ["대한제국", "조약"],
+    "summary": "일제가 고종을 강제 퇴위시키고 내정을 장악한 한일 신협약.",
+    "detail_content": "[[헤이그특사]] 파견을 빌미로 일제가 [[고종]]을 강제 퇴위시키고 맺은 한일 신협약. 이 조약의 부수 각서로 인해 [[군대해산]]이 이루어짐.",
+    "image_url": "/static/images/jeongmi.jpg"
+  },
+  {
+    "id": 14,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1907년",
+    "title": "군대해산",
+    "thumbnail_icon": "🪖",
+    "tags": ["대한제국", "군사"],
+    "summary": "정미7조약에 의해 대한제국 군대가 강제 해산된 사건.",
+    "detail_content": "[[정미7조약]]에 의해 대한제국 군대가 강제 해산된 사건. 해산된 군인들이 [[의병운동]]에 합류하여 정미의병으로 확대됨.",
+    "image_url": "/static/images/army_disband.jpg"
+  },
+  {
+    "id": 15,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1907년",
+    "title": "의병운동",
+    "thumbnail_icon": "🔥",
+    "tags": ["대한제국", "항일운동"],
+    "summary": "일제의 침략에 맞서 일어난 전국적인 무장 저항.",
+    "detail_content": "일제의 침략에 맞서 일어난 무장 저항. [[을사늑약]] 이후 을사의병, [[군대해산]] 이후 정미의병으로 발전하여 전국적인 항일전이 됨.",
+    "image_url": "/static/images/righteous_army.jpg"
+  },
+  {
+    "id": 16,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1907년",
+    "title": "국채보상운동",
+    "thumbnail_icon": "💰",
+    "tags": ["대한제국", "경제운동"],
+    "summary": "일본에 진 빚을 갚아 경제적 예속에서 벗어나고자 한 모금 운동.",
+    "detail_content": "일본에 진 빚을 갚아 경제적 예속에서 벗어나고자 한 모금 운동. [[을사늑약]] 이후 국권 회복 운동의 일환.",
+    "image_url": "/static/images/debt_redemption.jpg"
+  },
+  {
+    "id": 17,
+    "era_category": "empire",
+    "era_name": "개항기 및 대한제국",
+    "year": "1909년",
+    "title": "안중근",
+    "thumbnail_icon": "🎯",
+    "tags": ["대한제국", "독립운동"],
+    "summary": "하얼빈에서 이토 히로부미를 사살한 독립운동가.",
+    "detail_content": "1909년 하얼빈에서 이토 히로부미를 사살한 인물. [[대한제국]] 국권을 지키기 위한 투쟁의 상징.",
+    "image_url": "/static/images/ahn_jung_geun.jpg"
   }
 ]

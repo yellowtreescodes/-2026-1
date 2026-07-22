@@ -198,5 +198,17 @@ def home():
     )
 
 
+@app.route("/graph")
+def graph_view():
+    return render_template("graph.html")
+
+
+@app.route("/api/events")
+def api_events():
+    with open("data/events.json", encoding="utf-8") as f:
+        events = json.load(f)
+    return events
+
+
 if __name__ == "__main__":
     app.run(debug=True)

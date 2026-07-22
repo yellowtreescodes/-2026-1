@@ -170,27 +170,50 @@
         let rawNodes = [];
         let nodeDataMap = {};
 
-        // 옵시디언 다크 파스텔 컬러링 매핑 함수
+        // 옵시디언 범용(Universal) 다크 파스텔 컬러 팔레트 및 자동 해싱
+        const OBSIDIAN_PALETTES = [
+          { background: '#C49060', border: '#D8AA78' }, // 0: 웜 골드/왕조/시대
+          { background: '#689D8A', border: '#84B7A4' }, // 1: 민트 틸/인물
+          { background: '#D17B68', border: '#E29584' }, // 2: 테라코타 코랄/사건/전쟁
+          { background: '#7A8B9E', border: '#94A4B6' }, // 3: 슬레이트 블루/제도/문서
+          { background: '#B5838D', border: '#E5989B' }, // 4: 로즈 바이올렛/문화/운동
+          { background: '#4F772D', border: '#90A955' }, // 5: 모스 그린/경제/사회
+          { background: '#4361EE', border: '#4895EF' }  // 6: 코발트 블루/외교/국제
+        ];
+
         function getObsidianPastelColor(item, isTag = false, isLinked = false) {
           if (isTag) return { background: '#6D6380', border: '#887D9C' };
           if (isLinked) return { background: '#7D7D7D', border: '#999999' };
           
-          const cat = (item.era_category || item.tags?.[0] || "").toLowerCase();
+          const cat = (item.era_category + " " + (Array.isArray(item.tags) ? item.tags.join(" ") : "")).toLowerCase();
           const title = (item.title || item.era_name || "").toLowerCase();
 
-          if (cat.includes('empire') || cat.includes('era') || cat.includes('왕조') || title.includes('대한제국') || title.includes('개항기')) {
-            return { background: '#C49060', border: '#D8AA78' };
+          // 1. 인물(Person) 최우선 체크
+          if (cat.includes('person') || cat.includes('인물') || title.includes('고종') || title.includes('이성계') || title.includes('안중근') || title.includes('이순신') || title.includes('왕') || title.includes('장군')) {
+            return OBSIDIAN_PALETTES[1];
           }
-          if (cat.includes('person') || cat.includes('인물') || title.includes('고종') || title.includes('이성계') || title.includes('안중근') || title.includes('이순신')) {
-            return { background: '#689D8A', border: '#84B7A4' };
+          // 2. 주요 키워드 기반 카테고리 매칭
+          if (cat.includes('event') || cat.includes('war') || cat.includes('사건') || cat.includes('군사') || cat.includes('운동') || cat.includes('전쟁') || title.includes('임진왜란') || title.includes('운동') || title.includes('늑약') || title.includes('조약') || title.includes('파천') || title.includes('해산')) {
+            return OBSIDIAN_PALETTES[2];
           }
-          if (cat.includes('event') || cat.includes('war') || cat.includes('사건') || cat.includes('군사') || cat.includes('운동') || title.includes('임진왜란') || title.includes('운동') || title.includes('늑약') || title.includes('조약')) {
-            return { background: '#D17B68', border: '#E29584' };
+          if (cat.includes('system') || cat.includes('document') || cat.includes('제도') || cat.includes('경제') || cat.includes('사료') || title.includes('환구단') || title.includes('원수부') || title.includes('양전사업') || title.includes('지계') || title.includes('개혁') || title.includes('공동회') || title.includes('협회')) {
+            return OBSIDIAN_PALETTES[3];
           }
-          if (cat.includes('system') || cat.includes('document') || cat.includes('제도') || cat.includes('경제') || title.includes('환구단') || title.includes('원수부') || title.includes('양전사업') || title.includes('지계')) {
-            return { background: '#7A8B9E', border: '#94A4B6' };
+          if (cat.includes('문화') || cat.includes('유산') || cat.includes('교육') || cat.includes('종교')) {
+            return OBSIDIAN_PALETTES[4];
           }
-          return { background: '#8D99AE', border: '#A8B4C8' };
+          if (cat.includes('era') || cat.includes('왕조') || cat.includes('시대') || title.includes('제국') || title.includes('건국') || title.includes('개항기')) {
+            return OBSIDIAN_PALETTES[0];
+          }
+
+          // 2. 범용 해싱: 어떤 새로운 사건/태그/카테고리가 들어와도 고유한 파스텔 색상을 일관되게 부여 (Universal Hashing)
+          let hash = 0;
+          const str = (item.tags?.[0] || item.era_category || item.title || "").toString();
+          for (let i = 0; i < str.length; i++) {
+            hash = str.charCodeAt(i) + ((hash << 5) - hash);
+          }
+          const paletteIndex = Math.abs(hash) % OBSIDIAN_PALETTES.length;
+          return OBSIDIAN_PALETTES[paletteIndex];
         }
 
         function zoomIn() { if (network) { const scale = network.getScale() * 1.3; network.moveTo({ scale: scale }); } }

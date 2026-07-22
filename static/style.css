@@ -20,11 +20,13 @@
   }
   
   .timeline-container {
+    width: max-content;
     min-width: 1400px;
-    max-width: 1800px;
+    max-width: none;
     margin: 0 auto;
     position: relative;
     padding-top: 96px;
+    overflow: visible;
   }
   
   /* --- Control Panel Styling --- */
@@ -280,6 +282,17 @@
     font-weight: bold;
     font-size: 13px;
     white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .event-badge:hover {
+    transform: translateY(-3px) scale(1.05);
+    background: #1e1e24;
+    color: #ffffff;
+    border-color: #D4A373;
+    box-shadow: 0 6px 16px rgba(212, 163, 115, 0.45);
   }
   
   /* Specialized Bottom Variant Blue Flag badge */
@@ -349,4 +362,60 @@
   .node-top {
     flex-direction: column-reverse;
     margin-bottom: -2px;
+  }
+
+  /* ==========================================
+     Dark Mode Theme Styles (+다크모드 스위치)
+     ========================================== */
+  body.dark-mode {
+    background-color: #121216 !important;
+    color: #f0f0f0 !important;
+  }
+
+  body.dark-mode .control-panel {
+    background: #1e1e24 !important;
+    border-color: #3f3f4e !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85) !important;
+  }
+  body.dark-mode .control-panel label,
+  body.dark-mode .filter-title,
+  body.dark-mode .filter-list span {
+    color: #e0e0e0 !important;
+  }
+
+  body.dark-mode .era-block {
+    filter: brightness(0.72) saturate(1.25);
+    border-right-color: rgba(255, 255, 255, 0.15) !important;
+  }
+  body.dark-mode .era-name {
+    color: #111111 !important;
+    text-shadow: 0 1px 3px rgba(255, 255, 255, 0.5);
+  }
+  body.dark-mode .year-start,
+  body.dark-mode .year-end,
+  body.dark-mode .century-label {
+    color: #ffd166 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  body.dark-mode .event-badge {
+    background: #24242e !important;
+    color: #ffffff !important;
+    border-color: #a0a0b8 !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  }
+  body.dark-mode .event-badge:hover {
+    background: #D4A373 !important;
+    color: #111111 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(212, 163, 115, 0.75);
+  }
+
+  body.dark-mode .connector-line-top,
+  body.dark-mode .connector-line-bottom {
+    border-color: #e0e0e0 !important;
+  }
+  body.dark-mode .connector-line-top::after,
+  body.dark-mode .connector-line-bottom::before {
+    background-color: #e0e0e0 !important;
   }

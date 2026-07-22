@@ -5,6 +5,96 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>역사 타임라인 가로형</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    /* === 1. 미니멀 컨트롤 및 방향키 힌트 공통 스타일 === */
+    .minimal-controls {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      gap: 12px;
+      z-index: 50;
+      user-select: none;
+    }
+    .minimal-btn {
+      color: rgba(180, 180, 180, 0.65);
+      font-size: 18px;
+      font-weight: 300;
+      cursor: pointer;
+      transition: color 0.2s, transform 0.1s;
+      background: none;
+      border: none;
+      padding: 0;
+      line-height: 1;
+    }
+    .minimal-btn:hover {
+      color: rgba(255, 255, 255, 0.95);
+      transform: scale(1.15);
+    }
+    .minimal-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      font-size: 11px;
+      color: rgba(150, 150, 150, 0.5);
+      pointer-events: none;
+      user-select: none;
+      z-index: 50;
+    }
+
+    /* === 3. 버전 B: 왼쪽 50% 반반 모드 (Split Mode Drawer) === */
+    #split-panel {
+      position: fixed;
+      left: -50vw;
+      top: 0;
+      width: 50vw;
+      height: 100vh;
+      z-index: 4000;
+      background: rgba(22, 22, 22, 0.97);
+      border-right: 1px solid #555;
+      box-shadow: 10px 0 40px rgba(0,0,0,0.8);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      transition: left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    #split-panel.active {
+      left: 0;
+    }
+    /* 반반 모드 활성화 시 타임라인 영역과 컨트롤 바를 오른쪽 50%로 부드럽게 밀어서 50:50 화면 분할 */
+    body.split-active .timeline-container {
+      margin-left: 50vw;
+      transition: margin-left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    body.split-active .control-panel {
+      left: 75%;
+      width: min(1400px, calc(50vw - 40px));
+      transition: left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.45s ease;
+    }
+    .split-header {
+      padding: 14px 20px;
+      background: #1c1c1c;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .split-title {
+      font-size: 15px;
+      color: #D4A373;
+      font-weight: bold;
+    }
+    .split-body {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at center, #222222 0%, #121212 100%);
+    }
+    .split-network {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
 </head>
 <body>
 
@@ -16,7 +106,11 @@
           <label for="scale-range">스케일</label>
           <input type="range" id="scale-range" min="10" max="500" value="150">
         </div>
-        <button class="btn-hide" id="hide-events-btn">사건 숨기기</button>
+        <a href="/graph" class="btn-hide" style="text-decoration:none; background-color:#1976D2; color:#fff; display:inline-flex; align-items:center;">🌐 지식 그래프 전체화면</a>
+        <button class="btn-hide" onclick="toggleSplitPanel(event)" style="background-color:#689D8A; color:#fff; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer;">🌗 좌측 반반 그래프 열기</button>
+        <button id="theme-toggle-btn" class="btn-hide" onclick="toggleThemeMode()" style="background-color:#2d3748; color:#f7fafc; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition: background-color 0.2s, color 0.2s;">
+          <span id="theme-icon">🌙</span> <span id="theme-text">다크모드</span>
+        </button>
       </div>
 
       <div class="filter-box">
@@ -50,24 +144,15 @@
           <span class="year-end">{{ era.end_year }}</span>
           {% endif %}
 
-          {% if era.show_top_event %}
-          <div class="event-node node-top">
-            <div class="connector-line-top"></div>
-            <div class="event-badge">{{ era.top_label }}</div>
-          </div>
-          {% endif %}
-
-          {% if era.show_bottom_event %}
-          <div class="event-node node-bottom">
-            <div class="connector-line-bottom"></div>
-            <div class="event-badge {{ era.bottom_badge_class }}">
-              {% if era.bottom_badge_icon %}
-              <span class="flag-icon">{{ era.bottom_badge_icon }}</span>
-              {% endif %}
-              {{ era.bottom_label }}
+          <!-- 동적으로 매칭된 events.json 사건들 렌더링 (팀원 UI 캡슐 뱃지 + 우리의 반반 그래프 연동) -->
+          {% for ev in era.events %}
+          <div class="event-node node-dynamic {% if ev.position == 'top' or (ev.position is not defined and loop.index0 % 2 != 0) %}node-top{% else %}node-bottom{% endif %}" data-id="{{ ev.id }}" style="left: {{ ((loop.index0 + 0.5) / era.events|length * 84) + 6 }}%;">
+            <div class="{% if ev.position == 'top' or (ev.position is not defined and loop.index0 % 2 != 0) %}connector-line-top{% else %}connector-line-bottom{% endif %}"></div>
+            <div class="event-badge dynamic-badge" onclick="onTimelineDynamicClick('{{ ev.title or ev.name }}')" title="{{ ev.summary or ev.detail_content or '' }}">
+              {% if ev.thumbnail_icon %}<span style="margin-right:4px;">{{ ev.thumbnail_icon }}</span>{% endif %}{{ ev.title or ev.name }}
             </div>
           </div>
-          {% endif %}
+          {% endfor %}
         </section>
         {% endfor %}
       </main>
@@ -177,5 +262,441 @@
     }
   </script>
 
+  <!-- === 좌측 반반 모드 전용 트리거 (Left Edge Tab) === -->
+  <div id="split-trigger" onclick="toggleSplitPanel(event)" style="position:fixed; left:0; top:50%; transform:translateY(-50%); z-index:3500; background:rgba(26,26,26,0.92); border:1px solid #555; border-left:none; border-radius:0 14px 14px 0; width:44px; height:140px; cursor:pointer; display:flex; flex-direction:column; box-shadow:4px 0 20px rgba(0,0,0,0.5); transition:all 0.3s;">
+    <span style="writing-mode:vertical-rl; text-orientation:mixed; color:#D4A373; font-weight:bold; font-size:13px; letter-spacing:1px; margin:auto;">🌗 반반 창 열기</span>
+  </div>
+
+  <!-- === 버전 B: 왼쪽 50% 반반 슬라이드 모드 (Split Drawer) === -->
+  <div id="split-panel">
+    <div class="split-header">
+      <span class="split-title">🌗 지식 그래프 반반 탐색 모드 (왼쪽 50%)</span>
+      <div class="vf-actions">
+        <a href="/graph" class="vf-action-btn" title="전체화면 페이지 이동">⛶ 전체화면</a>
+        <button class="vf-action-btn vf-close-btn" onclick="closeSplitPanel()" title="닫기">✕ 닫기</button>
+      </div>
+    </div>
+
+    <!-- 상단 검색바, 태그 옵션, 미니 범례 영역 -->
+    <div class="split-top-bar" style="background: #1c1c1c; padding: 12px 18px; border-bottom: 1px solid #333; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 200;">
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <div class="search-container" style="flex: 1; position: relative; margin: 0;">
+          <input type="text" id="split-search-input" placeholder="🔍 시대, 인물, 사건, 사료, 태그 검색..." style="width: 100%; box-sizing: border-box; padding: 9px 14px; background: #121212; border: 1px solid #444; border-radius: 8px; color: #FFF; font-size: 13px; outline: none; transition: border-color 0.2s;">
+          <div id="split-autocomplete-list" class="autocomplete-list" style="position: absolute; top: 100%; left: 0; width: 100%; background: #202020; border: 1px solid #555; border-top: none; max-height: 180px; overflow-y: auto; z-index: 300; border-radius: 0 0 8px 8px; display: none; box-shadow: 0 8px 25px rgba(0,0,0,0.85);"></div>
+        </div>
+        <label style="color: #DDD; font-size: 12.5px; font-weight: bold; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; user-select: none;">
+          <input type="checkbox" id="split-show-tags" checked style="accent-color: #D4A373; width: 15px; height: 15px;">
+          #태그 표시
+        </label>
+      </div>
+      <!-- 미니 범례 -->
+      <div style="display: flex; gap: 14px; font-size: 11.5px; color: #BBB; flex-wrap: wrap; align-items: center;">
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#C49060;display:inline-block;"></span>시대/왕조</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#689D8A;display:inline-block;"></span>인물</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#D17B68;display:inline-block;"></span>사건/전쟁</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#7A8B9E;display:inline-block;"></span>제도/사료</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#6D6380;display:inline-block;"></span>#태그</span>
+      </div>
+    </div>
+
+    <!-- 그래프 캔버스 및 상세정보 카드 패널 -->
+    <div class="split-body" style="flex: 1; position: relative; overflow: hidden;">
+      <div id="split-network" class="split-network"></div>
+      
+      <!-- 상세정보 카드 패널 (#split-detail-panel) -->
+      <div id="split-detail-panel" style="position: absolute; top: 18px; right: 18px; width: 330px; max-height: calc(100% - 36px); background: rgba(28, 28, 28, 0.95); border: 1px solid #444; border-radius: 12px; padding: 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.85); z-index: 100; display: none; overflow-y: auto; backdrop-filter: blur(14px);">
+      </div>
+
+      <div class="minimal-controls">
+        <button class="minimal-btn" onclick="splitZoomIn()" title="확대">+</button>
+        <button class="minimal-btn" onclick="splitZoomOut()" title="축소">-</button>
+        <button class="minimal-btn" onclick="splitFit()" title="중앙 정렬">⌖</button>
+      </div>
+      <div class="minimal-hint">💡 드래그 또는 방향키(←↑→↓)로 이동 | 노드 클릭 시 우측 타임라인 연동</div>
+    </div>
+  </div>
+
+  <script>
+    let splitNetwork = null;
+    let rawNodesData = [];
+    let nodeDataMap = {};
+    let globalNodes = new vis.DataSet();
+    let globalEdges = new vis.DataSet();
+    let cachedGraphJson = null;
+
+    // 옵시디언 범용(Universal) 다크 파스텔 컬러 팔레트 및 자동 해싱
+    const OBSIDIAN_PALETTES = [
+      { background: '#C49060', border: '#D8AA78' }, // 0: 웜 골드/왕조/시대
+      { background: '#689D8A', border: '#84B7A4' }, // 1: 민트 틸/인물
+      { background: '#D17B68', border: '#E29584' }, // 2: 테라코타 코랄/사건/전쟁
+      { background: '#7A8B9E', border: '#94A4B6' }, // 3: 슬레이트 블루/제도/문서
+      { background: '#B5838D', border: '#E5989B' }, // 4: 로즈 바이올렛/문화/운동
+      { background: '#4F772D', border: '#90A955' }, // 5: 모스 그린/경제/사회
+      { background: '#4361EE', border: '#4895EF' }  // 6: 코발트 블루/외교/국제
+    ];
+
+    function getObsidianPastelColor(item, isTag = false, isLinked = false) {
+      if (isTag) return { background: '#6D6380', border: '#887D9C' };
+      if (isLinked) return { background: '#7D7D7D', border: '#999999' };
+      
+      const cat = (item.era_category + " " + (Array.isArray(item.tags) ? item.tags.join(" ") : "")).toLowerCase();
+      const title = (item.title || item.era_name || "").toLowerCase();
+
+      // 1. 인물(Person) 최우선 체크: 안중근, 고종, 이성계 등은 명확히 인물 파스텔 색상 부여
+      if (cat.includes('person') || cat.includes('인물') || title.includes('고종') || title.includes('이성계') || title.includes('안중근') || title.includes('이순신') || title.includes('왕') || title.includes('장군')) {
+        return OBSIDIAN_PALETTES[1];
+      }
+      // 2. 주요 키워드 기반 카테고리 매칭
+      if (cat.includes('event') || cat.includes('war') || cat.includes('사건') || cat.includes('군사') || cat.includes('운동') || cat.includes('전쟁') || title.includes('임진왜란') || title.includes('운동') || title.includes('늑약') || title.includes('조약') || title.includes('파천') || title.includes('해산')) {
+        return OBSIDIAN_PALETTES[2];
+      }
+      if (cat.includes('system') || cat.includes('document') || cat.includes('제도') || cat.includes('경제') || cat.includes('사료') || title.includes('환구단') || title.includes('원수부') || title.includes('양전사업') || title.includes('지계') || title.includes('개혁') || title.includes('공동회') || title.includes('협회')) {
+        return OBSIDIAN_PALETTES[3];
+      }
+      if (cat.includes('문화') || cat.includes('유산') || cat.includes('교육') || cat.includes('종교')) {
+        return OBSIDIAN_PALETTES[4];
+      }
+      if (cat.includes('era') || cat.includes('왕조') || cat.includes('시대') || title.includes('제국') || title.includes('건국') || title.includes('개항기')) {
+        return OBSIDIAN_PALETTES[0];
+      }
+
+      // 2. 범용 해싱: 어떤 새로운 사건/태그/카테고리가 들어와도 고유한 파스텔 색상을 일관되게 부여 (Universal Hashing)
+      let hash = 0;
+      const str = (item.tags?.[0] || item.era_category || item.title || "").toString();
+      for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const paletteIndex = Math.abs(hash) % OBSIDIAN_PALETTES.length;
+      return OBSIDIAN_PALETTES[paletteIndex];
+    }
+
+    async function loadGraphData(forceReload = false) {
+      if (!cachedGraphJson) {
+        try {
+          const res = await fetch('/api/events');
+          cachedGraphJson = res.ok ? await res.json() : await (await fetch('data/events.json')).json();
+        } catch (e) {
+          cachedGraphJson = await (await fetch('data/events.json')).json();
+        }
+      }
+
+      const targetData = Array.isArray(cachedGraphJson) ? cachedGraphJson : (cachedGraphJson.history_timeline || cachedGraphJson.events || []);
+      const showTags = document.getElementById('split-show-tags') ? document.getElementById('split-show-tags').checked : true;
+
+      let nodeTracker = new Set();
+      let edgeTracker = new Set();
+      rawNodesData = [];
+      nodeDataMap = {};
+      let rawEdgesList = [];
+
+      targetData.forEach(item => {
+        const mainId = item.title || item.era_name || item.name || (item.id ? String(item.id) : null);
+        const content = item.detail_content || item.content || item.summary || item.short_summary || "";
+        if (!mainId) return;
+
+        if (!nodeTracker.has(mainId)) {
+          nodeTracker.add(mainId);
+          nodeDataMap[mainId] = item;
+          if (item.id !== undefined && item.id !== null) {
+            nodeDataMap[String(item.id)] = item;
+          }
+          rawNodesData.push({
+            id: mainId, label: mainId,
+            color: getObsidianPastelColor(item, false, false),
+            size: 20, font: { color: '#E0E0E0', size: 14, face: 'Malgun Gothic, sans-serif' }
+          });
+        }
+
+        // [[위키링크]] 파싱
+        [...content.matchAll(/\[\[(.*?)\]\]/g)].forEach(match => {
+          const targetId = match[1];
+          if (!nodeTracker.has(targetId)) {
+            nodeTracker.add(targetId);
+            rawNodesData.push({
+              id: targetId, label: targetId,
+              color: getObsidianPastelColor({}, false, true),
+              size: 13, font: { color: '#B0B0B0', size: 11 }
+            });
+          }
+          const edgeKey = [mainId, targetId].sort().join('-');
+          if (!edgeTracker.has(edgeKey)) {
+            edgeTracker.add(edgeKey);
+            rawEdgesList.push({ id: edgeKey, from: mainId, to: targetId });
+          }
+        });
+
+        // 태그 파싱
+        if (showTags && Array.isArray(item.tags)) {
+          item.tags.forEach(tag => {
+            const tagId = '#' + tag;
+            if (!nodeTracker.has(tagId)) {
+              nodeTracker.add(tagId);
+              rawNodesData.push({
+                id: tagId, label: tagId,
+                color: getObsidianPastelColor({}, true, false),
+                size: 14, font: { color: '#D6CADE', size: 12 }
+              });
+            }
+            const edgeKey = [mainId, tagId].sort().join('-');
+            if (!edgeTracker.has(edgeKey)) {
+              edgeTracker.add(edgeKey);
+              rawEdgesList.push({ id: edgeKey, from: mainId, to: tagId, dashes: true });
+            }
+          });
+        }
+      });
+
+      globalNodes.clear(); globalEdges.clear();
+      globalNodes.add(rawNodesData);
+      globalEdges.add(rawEdgesList.map(e => ({
+        ...e, width: 1.3,
+        color: { color: 'rgba(140, 150, 165, 0.45)', highlight: '#80CBC4', hover: '#80CBC4' }
+      })));
+    }
+
+    // 옵시디언 고유 느슨하고 우아한 물리엔진 옵션 (반발력 완화, 높은 감쇠율)
+    const relaxedPhysicsOptions = {
+      nodes: { borderWidth: 2, borderWidthSelected: 3, shape: 'dot' },
+      edges: { smooth: false },
+      physics: {
+        solver: 'barnesHut',
+        barnesHut: {
+          gravitationalConstant: -2200,
+          centralGravity: 0.08,
+          springLength: 140,
+          springConstant: 0.012, // 느슨한 스프링 탄성
+          damping: 0.28,         // 묵직하게 멈춤 (탱글탱글함 제거)
+          avoidOverlap: 0.6
+        },
+        stabilization: { iterations: 120 }
+      },
+      interaction: { hover: true, navigationButtons: false } // 기본 파란색 화살표 제거
+    };
+
+    // --- 타임라인 동적 사건 클릭 시 반반 모드 자동 오픈 및 그래프 포커스 연동 ---
+    function onTimelineDynamicClick(title) {
+      const split = document.getElementById('split-panel');
+      if (!split.classList.contains('active')) {
+        toggleSplitPanel();
+      }
+      setTimeout(() => {
+        focusAndSelectSplitNode(title, true);
+      }, splitNetwork ? 50 : 550);
+    }
+
+    // --- 버전 B: 반반 모드 제어 ---
+    function toggleSplitPanel(e) {
+      if (e) e.stopPropagation();
+      const split = document.getElementById('split-panel');
+      const isActive = split.classList.toggle('active');
+      document.body.classList.toggle('split-active', isActive);
+      
+      if (isActive) {
+        loadGraphData().then(() => {
+          if (!splitNetwork) {
+            const container = document.getElementById('split-network');
+            splitNetwork = new vis.Network(container, { nodes: globalNodes, edges: globalEdges }, relaxedPhysicsOptions);
+            setupSplitNetworkInteractions(splitNetwork);
+          }
+          setTimeout(() => { if (splitNetwork) { splitNetwork.redraw(); splitNetwork.fit(); } }, 480);
+        });
+      }
+    }
+
+    function closeSplitPanel() {
+      document.getElementById('split-panel').classList.remove('active');
+      document.body.classList.remove('split-active');
+    }
+
+    // --- 미니멀 컨트롤 버튼 (+, -, ⌖) 로직 ---
+    function splitZoomIn() { if (splitNetwork) { const scale = splitNetwork.getScale() * 1.3; splitNetwork.moveTo({ scale: scale }); } }
+    function splitZoomOut() { if (splitNetwork) { const scale = splitNetwork.getScale() / 1.3; splitNetwork.moveTo({ scale: scale }); } }
+    function splitFit() { if (splitNetwork) splitNetwork.fit({ animation: { duration: 400 } }); }
+
+    // --- 노드 클릭/상호작용 및 우측 50% 타임라인 실시간 연동 ---
+    function setupSplitNetworkInteractions(net) {
+      net.on("click", params => {
+        if (params.nodes.length > 0) {
+          const nid = params.nodes[0];
+          showSplitNodeDetail(nid);
+          scrollAndHighlightTimeline(nid);
+        } else {
+          document.getElementById('split-detail-panel').style.display = 'none';
+        }
+      });
+    }
+
+    // 노드 선택 및 포커스 이동
+    function focusAndSelectSplitNode(nodeId, select = true) {
+      if (splitNetwork) {
+        splitNetwork.focus(nodeId, { scale: 1.4, animation: { duration: 450, easingFunction: "easeInOutQuad" } });
+        if (select) {
+          splitNetwork.selectNodes([nodeId]);
+          showSplitNodeDetail(nodeId);
+          scrollAndHighlightTimeline(nodeId);
+        }
+      }
+    }
+
+    // 상세정보 카드 패널 렌더링
+    function showSplitNodeDetail(nodeId) {
+      const panel = document.getElementById('split-detail-panel');
+      const item = nodeDataMap[nodeId];
+      if (!item) {
+        panel.style.display = 'block';
+        panel.innerHTML = `<h3 style="margin:0 0 6px 0;color:#FFF;font-size:16px;border-bottom:1px solid #444;padding-bottom:8px;">📌 ${nodeId}</h3><p style="color:#AAA;font-size:13px;margin:0;">지식 연결망 내 항목입니다.</p>`;
+        return;
+      }
+
+      const rawContent = item.detail_content || item.content || item.summary || item.short_summary || "";
+      const formattedContent = rawContent.replace(/\[\[(.*?)\]\]/g, (match, p1) => {
+        return `<span style="color:#80CBC4;text-decoration:underline;cursor:pointer;font-weight:bold;" onclick="focusAndSelectSplitNode('${p1}')">${p1}</span>`;
+      });
+
+      let tagsHtml = '';
+      if (Array.isArray(item.tags)) {
+        tagsHtml = `<div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;">` + item.tags.map(t => `<span style="background:#342e3d;color:#beabdb;border:1px solid #564c63;padding:3px 8px;border-radius:12px;font-size:11px;">#${t}</span>`).join('') + `</div>`;
+      }
+
+      let imgHtml = item.image_url ? `<img src="${item.image_url}" style="width:100%;border-radius:8px;margin-bottom:12px;border:1px solid #444;" onerror="this.style.display='none'">` : '';
+
+      panel.style.display = 'block';
+      panel.innerHTML = `
+        <h3 style="margin:0 0 6px 0;color:#FFF;font-size:17px;border-bottom:1px solid #444;padding-bottom:8px;">${item.thumbnail_icon || ''} ${nodeId}</h3>
+        <div style="font-size:12px;color:#D4A373;margin-bottom:10px;font-weight:bold;">${item.year || item.era_name || ''}</div>
+        ${tagsHtml}
+        ${imgHtml}
+        <div style="font-size:13px;line-height:1.6;color:#DDD;">${formattedContent}</div>
+      `;
+    }
+
+    // 우측 50% 타임라인 스크롤 및 하이라이트 연동 (팀원 단위자료 연동과도 안전하게 상호작용)
+    function scrollAndHighlightTimeline(query) {
+      if (!query) return;
+      const cleanQuery = query.replace(/^#/, '').trim();
+      
+      // 타임라인 상의 이벤트 노드 또는 시대 블록 탐색
+      const allEvents = Array.from(document.querySelectorAll('.event-node, .era-block'));
+      const match = allEvents.find(el => {
+        const dataId = el.dataset?.id || "";
+        const text = el.textContent || "";
+        const eraName = el.querySelector('.era-name')?.textContent || "";
+        const badge = el.querySelector('.event-badge')?.textContent || "";
+        return dataId === String(cleanQuery) || text.includes(cleanQuery) || eraName.includes(cleanQuery) || badge.includes(cleanQuery);
+      });
+
+      if (match) {
+        match.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        match.style.transition = "box-shadow 0.3s, border 0.3s";
+        const origBoxShadow = match.style.boxShadow;
+        match.style.boxShadow = "0 0 25px rgba(212, 163, 115, 0.9)";
+        setTimeout(() => { match.style.boxShadow = origBoxShadow; }, 2500);
+      }
+    }
+
+    // 검색 및 자동완성 이벤트 리스너
+    document.addEventListener("DOMContentLoaded", () => {
+      const searchInput = document.getElementById('split-search-input');
+      const autoList = document.getElementById('split-autocomplete-list');
+      const showTagsCheck = document.getElementById('split-show-tags');
+
+      if (searchInput && autoList) {
+        searchInput.addEventListener('input', function(e) {
+          const val = e.target.value.trim().toLowerCase();
+          autoList.innerHTML = '';
+          if (!val) { autoList.style.display = 'none'; return; }
+
+          const matched = rawNodesData.filter(n => n.label.toLowerCase().includes(val)).slice(0, 8);
+          if (matched.length > 0) {
+            matched.forEach(item => {
+              const div = document.createElement('div');
+              div.className = 'autocomplete-item';
+              div.style.padding = '8px 12px';
+              div.style.fontSize = '12px';
+              div.style.cursor = 'pointer';
+              div.style.borderBottom = '1px solid #2e2e2e';
+              div.style.color = '#DDD';
+              div.innerText = item.label;
+              div.onmouseover = () => { div.style.background = '#333'; div.style.color = '#D4A373'; };
+              div.onmouseout = () => { div.style.background = 'transparent'; div.style.color = '#DDD'; };
+              div.onclick = () => {
+                searchInput.value = item.label;
+                autoList.style.display = 'none';
+                focusAndSelectSplitNode(item.id, true);
+              };
+              autoList.appendChild(div);
+            });
+            autoList.style.display = 'block';
+          } else {
+            autoList.style.display = 'none';
+          }
+        });
+
+        // 검색창 엔터 입력 시 바로 첫 검색결과 포커스
+        searchInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            const val = searchInput.value.trim().toLowerCase();
+            const matched = rawNodesData.find(n => n.label.toLowerCase().includes(val));
+            if (matched) {
+              autoList.style.display = 'none';
+              focusAndSelectSplitNode(matched.id, true);
+            }
+          }
+        });
+      }
+
+      if (showTagsCheck) {
+        showTagsCheck.addEventListener('change', () => {
+          loadGraphData(true);
+        });
+      }
+
+      // 다크모드 스위치 토글 핸들러 및 UI 업데이트
+      const savedTheme = localStorage.getItem('theme_mode');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        updateThemeBtnUI(true);
+      } else {
+        updateThemeBtnUI(false);
+      }
+
+      // 요구사항 2: 마우스 세로 휠 스크롤을 타임라인 가로 스크롤(좌우 이동)로 자동 변환
+      window.addEventListener('wheel', function(e) {
+        // 좌측 반반패널이나 상세정보창 내부 스크롤 시에는 간섭하지 않음
+        if (!e.target.closest('#split-panel') && !e.target.closest('#split-detail-panel')) {
+          if (Math.abs(e.deltaY) > 0 && Math.abs(e.deltaX) === 0) {
+            e.preventDefault();
+            window.scrollBy({ left: e.deltaY * 1.5, behavior: 'auto' });
+            if (document.documentElement) document.documentElement.scrollLeft += e.deltaY * 1.5;
+            if (document.body) document.body.scrollLeft += e.deltaY * 1.5;
+          }
+        }
+      }, { passive: false });
+    });
+
+    function toggleThemeMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('theme_mode', isDark ? 'dark' : 'light');
+      updateThemeBtnUI(isDark);
+    }
+
+    function updateThemeBtnUI(isDark) {
+      const btn = document.getElementById('theme-toggle-btn');
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (!btn || !icon || !text) return;
+      if (isDark) {
+        icon.textContent = '☀️';
+        text.textContent = '라이트모드';
+        btn.style.backgroundColor = '#e2e8f0';
+        btn.style.color = '#1a202c';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = '다크모드';
+        btn.style.backgroundColor = '#2d3748';
+        btn.style.color = '#f7fafc';
+      }
+    }
+  </script>
 </body>
 </html>
