@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>역사 타임라인 가로형</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="timeline-container">
+    
+    <header class="control-panel">
+      <div class="control-left">
+        <div class="scale-control">
+          <label for="scale-range">스케일</label>
+          <input type="range" id="scale-range" min="10" max="500" value="150">
+        </div>
+        <button class="btn-hide" id="hide-events-btn">사건 숨기기</button>
+      </div>
+
+      <div class="filter-box">
+        <div class="filter-title">필터 (X)</div>
+        <ul class="filter-list">
+          <li>
+            <span>• 문서</span>
+            <input type="checkbox" checked>
+          </li>
+          <li>
+            <span>• 정치</span>
+            <input type="checkbox" checked>
+          </li>
+          <li>
+            <span>• 서사/직계</span>
+            <input type="checkbox">
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="timeline-stage">
+      <main class="timeline-track">
+        {% for era in eras %}
+        <section class="era-block {{ era.class_name }}" data-base-width="{{ era.width_px }}" data-start-year="{{ era.start_year }}" data-next-start-year="{{ era.next_start_year }}" style="--era-width: {{ era.width_px }}px;">
+          {% if era.start_year %}
+          <span class="year-start">{{ era.start_year }}</span>
+          {% endif %}
+          <h2 class="era-name">{{ era.name }}</h2>
+          {% if era.end_year %}
+          <span class="year-end">{{ era.end_year }}</span>
+          {% endif %}
+
+          {% if era.show_top_event %}
+          <div class="event-node node-top">
+            <div class="connector-line-top"></div>
+            <div class="event-badge">{{ era.top_label }}</div>
+          </div>
+          {% endif %}
+
+          {% if era.show_bottom_event %}
+          <div class="event-node node-bottom">
+            <div class="connector-line-bottom"></div>
+            <div class="event-badge {{ era.bottom_badge_class }}">
+              {% if era.bottom_badge_icon %}
+              <span class="flag-icon">{{ era.bottom_badge_icon }}</span>
+              {% endif %}
+              {{ era.bottom_label }}
+            </div>
+          </div>
+          {% endif %}
+        </section>
+        {% endfor %}
+      </main>
+
+      <div class="century-labels">
+        {% for year in century_labels %}
+        <span class="century-label" data-century-year="{{ year }}">{{ year }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scaleSlider = document.getElementById('scale-range');
+    const hideEventsBtn = document.getElementById('hide-events-btn');
+    const scaleValue = document.querySelector('.scale-value');
+
+    function toggleEventNodes() {
+      const isHidden = document.body.classList.toggle('events-hidden');
+      document.querySelectorAll('.event-node').forEach((node) => {
+        node.style.display = isHidden ? 'none' : '';
+      });
+      if (hideEventsBtn) {
+        hideEventsBtn.textContent = isHidden ? '사건 보이기' : '사건 숨기기';
+      }
+    }
+
+    function positionCenturyLabels() {
+      const stage = document.querySelector('.timeline-stage');
+      const stageLeft = stage ? stage.getBoundingClientRect().left : 0;
+      const blocks = Array.from(document.querySelectorAll('.era-block'));
+
+      document.querySelectorAll('.century-label').forEach((label) => {
+        const year = Number(label.dataset.centuryYear || label.textContent.trim());
+        let positioned = false;
+
+        blocks.some((block) => {
+          const startYear = Number(block.dataset.startYear || 0);
+          const nextStartYear = Number(block.dataset.nextStartYear || startYear + 1);
+
+          if (year < startYear) {
+            return false;
+          }
+
+          if (year >= nextStartYear) {
+            return false;
+          }
+
+          const spanYears = Math.max(nextStartYear - startYear, 1);
+          const progress = (year - startYear) / spanYears;
+          const blockLeft = block.getBoundingClientRect().left - stageLeft;
+          const blockWidth = block.getBoundingClientRect().width;
+          const left = blockLeft + (blockWidth * progress);
+
+          label.style.left = `${Math.round(left)}px`;
+          positioned = true;
+          return true;
+        });
+
+        if (!positioned && blocks.length) {
+          const lastBlock = blocks[blocks.length - 1];
+          const lastBlockLeft = lastBlock.getBoundingClientRect().left - stageLeft;
+          const lastBlockWidth = lastBlock.getBoundingClientRect().width;
+          label.style.left = `${Math.round(lastBlockLeft + lastBlockWidth)}px`;
+        }
+      });
+    }
+
+    function updateTimelineScale() {
+      const value = Number(scaleSlider.value);
+      const min = Number(scaleSlider.min || 10);
+      const max = Number(scaleSlider.max || 500);
+      const progress = (value - min) / (max - min);
+      const scaleFactor = Math.max(0.08, 2.4 - progress * 2.3);
+
+      const referenceBlock = document.querySelector('.era-block.era-taejo');
+      const referenceWidth = referenceBlock ? Number(referenceBlock.dataset.baseWidth || 120) : 220;
+      const baseFontSize = Math.max(14, Math.round(36 * (referenceWidth / 220)));
+      const fontSize = Math.max(12, Math.round(baseFontSize * scaleFactor));
+
+      document.querySelectorAll('.era-name').forEach((name) => {
+        name.style.fontSize = `${fontSize}px`;
+      });
+
+      document.querySelectorAll('.era-block').forEach((block) => {
+        const baseWidth = Number(block.dataset.baseWidth || 120);
+        const width = Math.max(12, Math.round(baseWidth * scaleFactor));
+        block.style.setProperty('--era-width', `${width}px`);
+        block.classList.toggle('compact', width < 90);
+      });
+
+      requestAnimationFrame(positionCenturyLabels);
+
+      if (scaleValue) {
+        scaleValue.textContent = `${value}년`;
+      }
+    }
+
+    if (scaleSlider) {
+      scaleSlider.addEventListener('input', updateTimelineScale);
+      window.addEventListener('resize', positionCenturyLabels);
+      updateTimelineScale();
+    }
+
+    if (hideEventsBtn) {
+      hideEventsBtn.addEventListener('click', toggleEventNodes);
+    }
+  </script>
+
+</body>
+</html>
