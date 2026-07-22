@@ -10,12 +10,6 @@ ERAS = [
         "name": "태조",
         "start_year": "1392",
         "class_name": "era-taejo",
-        "show_top_event": True,
-        "show_bottom_event": True,
-        "top_label": "사건 x",
-        "bottom_label": "훈요 10조",
-        "bottom_badge_class": "blue-flag",
-        "bottom_badge_icon": "A",
     },
     {
         "name": "정종",
@@ -26,8 +20,6 @@ ERAS = [
         "name": "태종",
         "start_year": "1400",
         "class_name": "era-taejong",
-        "show_top_event": True,
-        "top_label": "사건 x",
     },
     {
         "name": "세종",
@@ -123,8 +115,6 @@ ERAS = [
         "name": "정조",
         "start_year": "1776",
         "class_name": "era-jeongjo",
-        "show_top_event": True,
-        "top_label": "사건 x",
     },
     {
         "name": "순조",
@@ -152,26 +142,68 @@ ERAS = [
         "end_year": "1910",
         "class_name": "era-sunjong",
     },
+    {
+        "name": "일제강점기 및 근현대",
+        "start_year": "1910",
+        "end_year": "1945",
+        "class_name": "era-modern",
+    }
 ]
 
+import re
 
-def build_eras():
+def parse_year(val):
+    if val is None:
+        return None
+    if isinstance(val, int):
+        return val
+    s = str(val)
+    m = re.search(r'\d+', s)
+    if m:
+        return int(m.group(0))
+    return None
+
+
+def build_eras(events=None):
+    if events is None:
+        try:
+            with open(BASE_DIR / "data" / "events.json", encoding="utf-8") as f:
+                events = json.load(f)
+        except Exception:
+            events = []
+
     eras_with_metadata = []
 
     for index, era in enumerate(ERAS):
         start_year = int(era["start_year"])
         next_era = ERAS[index + 1] if index + 1 < len(ERAS) else None
-        next_start_year = int(next_era["start_year"]) if next_era else start_year + 1
+        next_start_year = int(next_era["start_year"]) if next_era else (int(era.get("end_year", start_year + 35)) + 1)
 
         duration_years = next_start_year - start_year
-
         if era.get("end_year") is not None:
             duration_years = int(era["end_year"]) - start_year
 
+        # 해당 시대(Era)에 속하는 사건들을 동적으로 매칭
+        matched_events = []
+        for ev in events:
+            ev_year = parse_year(ev.get("year"))
+            ev_title = ev.get("title") or ev.get("name") or ""
+            ev_era = ev.get("era_name") or ""
+            
+            # 1) 연도 범위 일치 또는 2) 시대명(era_name)이 일치하는 경우
+            is_year_match = (ev_year is not None) and (start_year <= ev_year < next_start_year)
+            is_last_era_overflow = (index == len(ERAS) - 1) and (ev_year is not None) and (ev_year >= start_year)
+            is_era_name_match = (era["name"] in ev_era) or (ev_era in era["name"] and ev_era != "")
+
+            if is_year_match or is_last_era_overflow or (is_era_name_match and ev_year is None):
+                matched_events.append(ev)
+
         era_data = dict(era)
+        era_data["start_year"] = start_year
         era_data["duration_years"] = duration_years
-        era_data["width_px"] = duration_years * 20
+        era_data["width_px"] = max(duration_years * 20, len(matched_events) * 115, 140)
         era_data["next_start_year"] = next_start_year
+        era_data["events"] = matched_events
         eras_with_metadata.append(era_data)
 
     return eras_with_metadata
@@ -188,14 +220,16 @@ def build_century_labels():
 
 @app.route("/")
 def home():
-
-    with open(BASE_DIR / "data" / "events.json", encoding="utf-8") as f:
-        events = json.load(f)
+    try:
+        with open(BASE_DIR / "data" / "events.json", encoding="utf-8") as f:
+            events = json.load(f)
+    except Exception:
+        events = []
 
     return render_template(
         "index.html",
         events=events,
-        eras=build_eras(),
+        eras=build_eras(events),
         century_labels=build_century_labels()
     )
 
