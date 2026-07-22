@@ -1,0 +1,352 @@
+/* Base Reset */
+:root {
+  --era-width: 180px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Malgun Gothic', dotum, sans-serif;
+  }
+  
+  /* style.css 수정 (기본 body 영역 교체) */
+
+  body {
+    background-color: #ffffff;
+    padding: 20px;
+    overflow-x: auto;
+    /* 아래에 있던 min-height, display, justify-content 등은 전부 지워줘! */
+  }
+  
+  .timeline-container {
+    min-width: 1400px;
+    max-width: 1800px;
+    margin: 0 auto;
+    position: relative;
+    padding-top: 96px;
+  }
+  
+  /* --- Control Panel Styling --- */
+  .control-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 80px; /* Space reserved for top event banners */
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    width: min(1800px, calc(100vw - 40px));
+    background: #ffffff;
+    padding: 12px 16px;
+    border: 3px solid #000000;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+  }
+  
+  .control-left {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    position: relative;
+    left: 0;
+  }
+  
+  .scale-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 16px;
+    padding: 8px 12px;
+  }
+  
+  .scale-control label {
+    font-weight: bold;
+    font-size: 16px;
+  }
+  
+  .scale-control input[type="range"] {
+    width: 120px;
+    accent-color: #333;
+  }
+  
+  .scale-value {
+    font-size: 12px;
+    color: #555;
+  }
+  
+  .btn-hide {
+    background-color: #b0b0b0;
+    border: 2px solid #000000;
+    border-radius: 20px;
+    padding: 10px 24px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #333;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Filter Box Box Design */
+  .filter-box {
+    border: 3px solid #000000;
+    width: 160px;
+    background: #fff;
+    padding: 10px;
+    border-radius: 14px;
+  }
+  
+  .filter-title {
+    font-weight: bold;
+    font-size: 18px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  
+  .filter-list {
+    list-style: none;
+  }
+  
+  .filter-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  
+  .filter-list input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+  
+  
+  /* --- Timeline Track System --- */
+  .timeline-stage {
+    position: relative;
+    width: max-content;
+    min-width: 1400px;
+    margin-top: 220px;
+    margin-bottom: 160px;
+  }
+
+  .timeline-track {
+    display: flex;
+    width: max-content;
+    min-width: 1400px;
+    height: 80px; /* Main timeline bar height */
+    margin: 0;
+  }
+
+  .century-labels {
+    position: absolute;
+    top: calc(100% + 16px);
+    left: 0;
+    right: 0;
+    height: 30px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .century-label {
+    position: absolute;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 28px;
+    padding: 4px 8px;
+    border: 2px solid #1e40af;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+    transform: none;
+  }
+  
+  /* Shared Era Block Styles */
+  .era-block {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    flex: 0 0 var(--era-width);
+    width: var(--era-width);
+    min-width: var(--era-width);
+  }
+  
+  .era-name {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    text-align: center;
+  }
+  
+  /* Dynamic Era Colors */
+  .era-taejo { background-color: #fca5a5; }
+  .era-jeongjong { background-color: #fef3c7; }
+  .era-taejong { background-color: #bfdbfe; }
+  .era-sejong { background-color: #f5d0fe; justify-content: center; padding-left: 0; }
+  .era-munjong { background-color: #ddd6fe; }
+  .era-danjong { background-color: #fecaca; }
+  .era-sejo { background-color: #bbf7d0; }
+  .era-yejong { background-color: #bfdbfe; }
+  .era-seongjong { background-color: #fde68a; }
+  .era-yeonsangun { background-color: #f9a8d4; }
+  .era-jungjong { background-color: #a7f3d0; }
+  .era-injong { background-color: #c7d2fe; }
+  .era-myeongjong { background-color: #fde68a; }
+  .era-seonjo { background-color: #f5d0fe; }
+  .era-gwanghae { background-color: #fde68a; }
+  .era-injo { background-color: #bfdbfe; }
+  .era-hyojong { background-color: #fef3c7; }
+  .era-hyeonjong { background-color: #ddd6fe; }
+  .era-sukjong { background-color: #bbf7d0; }
+  .era-gyeongjong { background-color: #fecaca; }
+  .era-yeongjo { background-color: #c7d2fe; }
+  .era-jeongjo { background-color: #86efac; }
+  .era-sunjo { background-color: #f9a8d4; }
+  .era-heonjong { background-color: #fde68a; }
+  .era-cheoljong { background-color: #fef3c7; }
+  .era-gojong { background-color: #bfdbfe; }
+  .era-sunjong { background-color: #a7f3d0; }
+  
+  /* Timeline Absolute Year Numbers */
+  .year-start {
+    position: absolute;
+    left: 0;
+    top: -22px;
+    transform: none;
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 2;
+    text-align: left;
+  }
+  
+  .year-end {
+    position: absolute;
+    right: 50%;
+    bottom: -22px;
+    transform: translateX(50%);
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 2;
+  }
+
+  .era-block.compact .year-start,
+  .era-block.compact .year-end {
+    display: none;
+  }
+  
+  
+  /* --- Event Nodes & Branches --- */
+  .event-node {
+    position: absolute;
+    left: 25%; /* Custom placement within its block */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .node-top {
+    bottom: 100%;
+  }
+  
+  .node-bottom {
+    top: 100%;
+  }
+  
+  /* Badges UI */
+  .event-badge {
+    background: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 15px;
+    padding: 4px 16px;
+    font-weight: bold;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  
+  /* Specialized Bottom Variant Blue Flag badge */
+  .blue-flag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-color: #000;
+    padding: 3px 8px 3px 4px;
+  }
+  
+  .flag-icon {
+    background-color: #6366f1;
+    color: white;
+    font-size: 11px;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  
+  /* Pipe Connecting Branches using pseudo borders */
+  .connector-line-top {
+    width: 30px;
+    height: 35px;
+    border-left: 2px solid #000;
+    border-top: 2px solid #000;
+    border-top-left-radius: 12px;
+    margin-bottom: -2px;
+    transform: translateX(15px);
+    position: relative;
+  }
+  
+  /* Dot on the timeline bar border */
+  .connector-line-top::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: -4px;
+    width: 6px;
+    height: 6px;
+    background-color: #000;
+    border-radius: 50%;
+  }
+  
+  .connector-line-bottom {
+    width: 30px;
+    height: 35px;
+    border-left: 2px solid #000;
+    border-bottom: 2px solid #000;
+    border-bottom-left-radius: 12px;
+    margin-top: -2px;
+    transform: translateX(15px);
+    position: relative;
+  }
+  
+  .connector-line-bottom::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 6px;
+    height: 6px;
+    background-color: #000;
+    border-radius: 50%;
+  }
+  
+  /* Re-ordering elements visually so lines render below banners appropriately */
+  .node-top {
+    flex-direction: column-reverse;
+    margin-bottom: -2px;
+  }
