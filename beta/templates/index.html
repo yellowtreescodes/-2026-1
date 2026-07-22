@@ -41,12 +41,6 @@
       pointer-events: none;
       user-select: none;
       z-index: 50;
-    }
-
-      z-index: 40;
-    }
-
-
     /* === 3. 버전 B: 왼쪽 50% 반반 모드 (Split Mode Drawer) === */
     #split-panel {
       position: fixed;
@@ -65,6 +59,16 @@
     }
     #split-panel.active {
       left: 0;
+    }
+    /* 반반 모드 활성화 시 타임라인 영역과 컨트롤 바를 오른쪽 50%로 부드럽게 밀어서 50:50 화면 분할 */
+    body.split-active .timeline-container {
+      margin-left: 50vw;
+      transition: margin-left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    body.split-active .control-panel {
+      left: 75%;
+      width: min(1400px, calc(50vw - 40px));
+      transition: left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.45s ease;
     }
     .split-header {
       padding: 14px 20px;
@@ -405,6 +409,7 @@
       if (e) e.stopPropagation();
       const split = document.getElementById('split-panel');
       const isActive = split.classList.toggle('active');
+      document.body.classList.toggle('split-active', isActive);
       
       if (isActive) {
         loadGraphData().then(() => {
@@ -420,6 +425,7 @@
 
     function closeSplitPanel() {
       document.getElementById('split-panel').classList.remove('active');
+      document.body.classList.remove('split-active');
     }
 
     // --- 미니멀 컨트롤 버튼 (+, -, ⌖) 로직 ---
