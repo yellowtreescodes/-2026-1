@@ -249,50 +249,6 @@
       pointer-events: none;
       display: none;
       backdrop-filter: blur(4px);
-      z-index: 40;
-    }
-
-
-    /* === 3. 버전 B: 왼쪽 50% 반반 모드 (Split Mode Drawer) === */
-    #split-panel {
-      position: fixed;
-      left: -50vw;
-      top: 0;
-      width: 50vw;
-      height: 100vh;
-      z-index: 4000;
-      background: rgba(22, 22, 22, 0.97);
-      border-right: 1px solid #555;
-      box-shadow: 10px 0 40px rgba(0,0,0,0.8);
-      backdrop-filter: blur(14px);
-      display: flex;
-      flex-direction: column;
-      transition: left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    #split-panel.active {
-      left: 0;
-    }
-    .split-header {
-      padding: 14px 20px;
-      background: #1c1c1c;
-      border-bottom: 1px solid #333;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .split-title {
-      font-size: 15px;
-      color: #D4A373;
-      font-weight: bold;
-    }
-    .split-body {
-      flex: 1;
-      position: relative;
-      background: radial-gradient(circle at center, #222222 0%, #121212 100%);
-    }
-    .split-network {
-      width: 100%;
-      height: 100%;
     }
   </style>
 </head>
@@ -477,7 +433,6 @@
         <div class="vf-title-row">
           <span class="vf-title">🌌 지식 뷰파인더 (모프 윈도우)</span>
           <div class="vf-actions">
-            <button class="vf-action-btn" onclick="toggleSplitPanel(event)" title="왼쪽 50% 반반 모드로 전환">🌗 반반 모드</button>
             <a href="/graph" class="vf-action-btn" title="전체화면 페이지 이동">⛶ 전체화면</a>
             <button class="vf-action-btn vf-close-btn" onclick="closeViewfinder(event)" title="닫기">✕</button>
           </div>
@@ -502,32 +457,9 @@
     </div>
   </div>
 
-  <!-- === 버전 B: 왼쪽 50% 반반 슬라이드 모드 (Split Drawer) === -->
-  <div id="split-panel">
-    <div class="split-header">
-      <span class="split-title">🌗 지식 그래프 반반 탐색 모드 (왼쪽 50%)</span>
-      <div class="vf-actions">
-        <button class="vf-action-btn" onclick="openViewfinderFromSplit()" title="작은 윈도우 모드로 전환">🌌 윈도우 모드</button>
-        <a href="/graph" class="vf-action-btn" title="전체화면 페이지 이동">⛶ 전체화면</a>
-        <button class="vf-action-btn vf-close-btn" onclick="closeSplitPanel()" title="닫기">✕ 닫기</button>
-      </div>
-    </div>
-    <div class="split-body">
-      <div id="split-network" class="split-network"></div>
-      <div id="split-tooltip" class="vf-tooltip"></div>
-      
-      <div class="minimal-controls">
-        <button class="minimal-btn" onclick="splitZoomIn()" title="확대">+</button>
-        <button class="minimal-btn" onclick="splitZoomOut()" title="축소">-</button>
-        <button class="minimal-btn" onclick="splitFit()" title="중앙 정렬">⌖</button>
-      </div>
-      <div class="minimal-hint">💡 드래그 또는 방향키(←↑→↓)로 이동</div>
-    </div>
-  </div>
 
   <script>
     let vfNetwork = null;
-    let splitNetwork = null;
     let rawNodesData = [];
     let nodeDataMap = {};
     let globalNodes = new vis.DataSet();
@@ -662,42 +594,10 @@
       panel.style.top = '50%'; panel.style.right = '0'; panel.style.left = 'auto'; panel.style.bottom = 'auto';
     }
 
-    // --- 버전 B: 반반 모드 제어 ---
-    function toggleSplitPanel(e) {
-      if (e) e.stopPropagation();
-      closeViewfinder();
-      const split = document.getElementById('split-panel');
-      const isActive = split.classList.toggle('active');
-      
-      if (isActive) {
-        loadGraphData().then(() => {
-          if (!splitNetwork) {
-            const container = document.getElementById('split-network');
-            splitNetwork = new vis.Network(container, { nodes: globalNodes, edges: globalEdges }, relaxedPhysicsOptions);
-            setupNetworkTooltip(splitNetwork, 'split-tooltip');
-          }
-          setTimeout(() => { if (splitNetwork) { splitNetwork.redraw(); splitNetwork.fit(); } }, 480);
-        });
-      }
-    }
-
-    function closeSplitPanel() {
-      document.getElementById('split-panel').classList.remove('active');
-    }
-
-    function openViewfinderFromSplit() {
-      closeSplitPanel();
-      setTimeout(() => { handleVfClick(); }, 300);
-    }
-
     // --- 미니멀 컨트롤 버튼 (+, -, ⌖) 로직 ---
     function vfZoomIn() { if (vfNetwork) { const scale = vfNetwork.getScale() * 1.3; vfNetwork.moveTo({ scale: scale }); } }
     function vfZoomOut() { if (vfNetwork) { const scale = vfNetwork.getScale() / 1.3; vfNetwork.moveTo({ scale: scale }); } }
     function vfFit() { if (vfNetwork) vfNetwork.fit({ animation: { duration: 400 } }); }
-
-    function splitZoomIn() { if (splitNetwork) { const scale = splitNetwork.getScale() * 1.3; splitNetwork.moveTo({ scale: scale }); } }
-    function splitZoomOut() { if (splitNetwork) { const scale = splitNetwork.getScale() / 1.3; splitNetwork.moveTo({ scale: scale }); } }
-    function splitFit() { if (splitNetwork) splitNetwork.fit({ animation: { duration: 400 } }); }
 
     // --- 드래그 (창 이동) 기능 구현 ---
     function makeDraggable(element, handle) {
